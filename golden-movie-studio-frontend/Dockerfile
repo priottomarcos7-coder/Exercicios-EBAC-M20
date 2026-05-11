@@ -8,8 +8,8 @@ RUN npm install
 
 COPY . .
 
-EXPOSE 8080
+EXPOSE 8084
 
-ENV PORT=8080
+ENV PORT=8084
 
 CMD ["npm", "start"]

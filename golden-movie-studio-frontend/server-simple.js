@@ -7,7 +7,7 @@ const fs = require('fs');
 const Joi = require('joi');
 const bcrypt = require('bcrypt');
 
-const PORT = process.env.PORT || 8080;
+const PORT = process.env.PORT || 8084;
 const app = express();
 
 // Middlewares básicos
