@@ -450,24 +450,424 @@ Happy Testing! 🧪✅
 
 # Golden Movie Studio (GMS)
 
-EBAC QA training platform integrating the frontend and backend to practice software testing.
+EBAC QA training platform with full integration between the frontend and backend.
 
-## Goal
+## What Is This Project?
 
-Practice QA activities on an application with connected components, including web interface flows and API interactions.
+GMS is a sample application designed to **teach practical QA**, including:
+- REST API with data validation (Node.js backend)
+- Registration form integrated with an API (HTML/CSS/JavaScript frontend)
+- Automated E2E tests with Cypress
+- Containerization with Docker and Docker Compose
+- SQLite database for persistence
 
-## Technologies
+**Ideal for:** QA lessons, API testing, web testing, and testing in Docker.
 
-This project uses the technologies and services configured in the repository, including frontend and backend components, with Docker-based environment support where configured.
+## Quick Start (3 Options)
 
-## Getting Started
+### Option 1: Manual Setup (Recommended for Development)
 
-Clone the repository and follow the setup instructions and scripts available in the project. Review the configuration files before starting the services or running tests.
+```bash
+# Terminal 1 - Backend
+cd golden-movie-studio-backend
+npm install
+npm start
 
-## Testing
+# Terminal 2 - Frontend (in another terminal)
+cd golden-movie-studio-frontend
+npm install
+npm start
 
-Use the test files and instructions included in the repository to practice functional validation and investigate unexpected behavior.
+# Terminal 3 - Tests (optional)
+cd tests
+npm install
+npx cypress open
+```
 
-## Repository
+**Access:**
+- Frontend: http://localhost:8080
+- Backend API: http://localhost:3000
+- Swagger API: http://localhost:3000/api-docs
 
-https://github.com/priottomarcos7-coder/Exercicios-EBAC-M20
+### Option 2: Docker Compose (Recommended for Production/Classroom Use)
+
+From the project root (`GMS/`):
+
+```bash
+docker-compose up --build
+```
+
+This automatically starts:
+- Backend (port 3000)
+- Frontend (port 8080)
+- Cypress tests (run after both services are ready)
+
+Stop the containers:
+
+```bash
+docker-compose down
+```
+
+Remove volumes (database):
+
+```bash
+docker-compose down -v
+```
+
+### Option 3: NPM Scripts (from the Project Root)
+
+```bash
+npm run start:backend   # Start only the backend
+npm run start:frontend  # Start only the frontend
+npm run test:api        # Run tests with Cypress
+```
+
+## Project Structure
+
+```text
+GMS/
+├── golden-movie-studio-backend/      # REST API (Node.js + Express + SQLite)
+│   ├── server.js                     # Main server
+│   ├── cadastros.db                  # Database (created automatically)
+│   ├── package.json
+│   └── Dockerfile
+├── golden-movie-studio-frontend/     # Static website (HTML/CSS/JS)
+│   ├── index.html                    # Main page
+│   ├── script.js                     # API integration logic
+│   ├── styles.css
+│   ├── server-simple.js              # Simple HTTP server
+│   ├── package.json
+│   └── Dockerfile
+├── tests/                            # Cypress E2E tests
+│   ├── cypress/
+│   │   ├── e2e/
+│   │   │   └── cadastro.cy.js        # Form tests
+│   │   └── support/
+│   │       └── commands.js           # Custom commands
+│   ├── cypress.config.js
+│   ├── package.json
+│   └── Dockerfile
+├── docker-compose.yml                # Container orchestration (created during the lesson)
+└── README.md                         # This file
+```
+
+## Testing the Integration
+
+### In a Browser (Manual)
+
+1. Open http://localhost:8080.
+2. Fill in the "BECOME A MEMBER" form:
+   - **First name:** Fabio
+   - **Last name:** Araújo
+   - **Email:** teste@exemplo.com
+   - **Phone:** 11999999999
+   - **Password:** Senha@123
+3. Click **Register**.
+4. Check the success or error message.
+
+### With cURL (API Testing)
+
+Register a new user:
+
+```bash
+curl -X POST http://localhost:3000/cadastro \
+  -H "Content-Type: application/json" \
+  -d '{
+    "nome": "Fabio",
+    "sobrenome": "Araújo",
+    "email": "teste@exemplo.com",
+    "telefone": "11999999999",
+    "senha": "Senha@123"
+  }'
+```
+
+Find a user by ID:
+
+```bash
+curl http://localhost:3000/usuario/id/1
+```
+
+Find a user by email:
+
+```bash
+curl http://localhost:3000/usuario/email/teste@exemplo.com
+```
+
+### With Cypress (Automated Tests)
+
+Interactive mode:
+
+```bash
+cd tests
+npx cypress open
+```
+
+Headless mode (CI/CD):
+
+```bash
+cd tests
+npx cypress run
+```
+
+With Docker:
+
+```bash
+docker-compose up cypress
+```
+
+## Validation Rules
+
+The backend validates all fields using **Joi**:
+
+| Field | Rule | Valid Example | Invalid Example |
+|---|---|---|---|
+| **First name** | Letters, accented characters, and spaces only | Fabio Araújo | Fabio123 |
+| **Last name** | Letters, accented characters, and spaces only | Silva | Silva@2024 |
+| **Email** | Valid email format | teste@exemplo.com | teste@.com |
+| **Phone** | Digits only (optional) | 11999999999 | 119-99999999 |
+| **Password** | At least 8 characters, 1 uppercase letter, 1 number, and 1 special character | Senha@123 | senha123 |
+
+Supported special characters: `!@#$&*`.
+
+## API Endpoints
+
+### POST /cadastro
+
+Registers a new user.
+
+**Request:**
+
+```json
+{
+  "nome": "Fabio",
+  "sobrenome": "Araújo",
+  "email": "fabio@exemplo.com",
+  "telefone": "11999999999",
+  "senha": "Senha@123"
+}
+```
+
+**Successful response:**
+
+```json
+{
+  "message": "Registration completed successfully!"
+}
+```
+
+**Validation error response:**
+
+```json
+{
+  "message": "Name must contain only alphabetic characters, accented characters, and spaces"
+}
+```
+
+### GET /usuario/id/:id
+
+Finds a user by ID (does not return the password).
+
+**Request:**
+
+```bash
+GET /usuario/id/1
+```
+
+**Response:**
+
+```json
+{
+  "id": 1,
+  "nome": "Fabio",
+  "sobrenome": "Araújo",
+  "email": "fabio@exemplo.com",
+  "telefone": "11999999999"
+}
+```
+
+### GET /usuario/email/:email
+
+Finds a user by email (does not return the password).
+
+**Request:**
+
+```bash
+GET /usuario/email/fabio@exemplo.com
+```
+
+**Response:**
+
+```json
+{
+  "id": 1,
+  "nome": "Fabio",
+  "sobrenome": "Araújo",
+  "email": "fabio@exemplo.com",
+  "telefone": "11999999999"
+}
+```
+
+## Docker and Docker Compose
+
+### Images Used
+
+- **Backend:** `node:18-alpine` (Node.js + Express + SQLite)
+- **Frontend:** `node:18-alpine` (Node.js + HTTP server)
+- **Tests:** `cypress/included:latest` (Cypress + Chrome + dependencies)
+
+### Volumes
+
+When running with Docker Compose, these volumes are created:
+- `./tests/cypress/videos/` — test videos (if enabled in `cypress.config.js`)
+- `./tests/cypress/screenshots/` — test screenshots
+
+### Networking
+
+Containers communicate through the `gms-network` bridge network:
+
+```text
+┌─────────────────────────────────────────────┐
+│           gms-network (bridge)              │
+├─────────────────────────────────────────────┤
+│ • gms-backend   (http://backend:3000)       │
+│ • gms-frontend  (http://frontend:8080)      │
+│ • gms-cypress   (accesses both via network) │
+└─────────────────────────────────────────────┘
+```
+
+## QA Training Test Scenarios
+
+### 1. Happy Path
+**Goal:** validate successful registration.
+
+```javascript
+// Valid data
+nome: "Fabio"
+sobrenome: "Araújo"
+email: "fabio@exemplo.com"
+telefone: "11999999999"
+senha: "Senha@123"
+
+// Expected: "Registration completed successfully!"
+```
+
+### 2. Name Validation
+**Goal:** reject names containing numbers.
+
+```javascript
+nome: "Fabio123"  // Invalid
+
+// Expected: "Name must contain only alphabetic characters..."
+```
+
+### 3. Weak Password Validation
+**Goal:** reject passwords that do not meet the minimum requirements.
+
+```javascript
+senha: "abc123"  // Missing uppercase and special characters
+
+// Expected: password validation error
+```
+
+### 4. Duplicate Email
+**Goal:** reject registration with an email that is already registered.
+
+```text
+// First registration with teste@exemplo.com: accepted
+// Second registration with the same email: rejected
+
+// Expected: "This email is already registered."
+```
+
+### 5. Empty Required Field
+**Goal:** reject a form submitted with empty fields.
+
+```text
+// Leave a field blank and submit.
+
+// Expected: required-field validation.
+```
+
+## Troubleshooting
+
+### "Failed to fetch" / ECONNREFUSED
+
+**Cause:** the backend is not running.
+
+**Solution:**
+
+```bash
+cd golden-movie-studio-backend
+npm start
+curl http://localhost:3000/usuario/id/1
+```
+
+### "Container name already in use"
+
+**Cause:** a previous container has not been removed.
+
+**Solution:**
+
+```bash
+docker-compose down -v
+docker-compose up --build
+```
+
+### Email Already Registered (Even After Restart)
+
+**Cause:** the SQLite database persists between restarts.
+
+**Solution:**
+
+```bash
+docker-compose down -v
+```
+
+Or remove the database manually:
+
+```bash
+rm golden-movie-studio-backend/cadastros.db
+```
+
+### Cypress Cannot Reach the API (Docker Only)
+
+**Cause:** the hostname `localhost` does not resolve to the backend from inside the container.
+
+**Solution:** the script detects Docker and uses `http://backend:3000`.
+
+## Additional Documentation
+
+- **GUIA-RAPIDO.md:** quick-start guide in Portuguese for beginners
+- **.github/copilot-instructions.md:** detailed technical documentation for developers
+- **DOCKER-README.md:** Docker-specific guide
+
+## Contributions
+
+This is an EBAC educational project. To suggest improvements:
+
+1. Fork the repository.
+2. Create a branch (`git checkout -b feature/improvement`).
+3. Commit your changes (`git commit -am 'Add improvement'`).
+4. Push the branch (`git push origin feature/improvement`).
+5. Open a Pull Request.
+
+## License
+
+This project is provided as EBAC educational material.
+
+## Credits
+
+Developed as a QA training platform for **EBAC — British School of Creative Arts & Technology**.
+
+**Instructor:** Fabio Araújo.
+
+## Support
+
+For questions:
+- Instructor email: fabio@example.com
+- Class Discord: [Community link]
+- Project wiki: [Documentation link]
+
+**Last updated:** November 14, 2025
+
+Happy Testing! 🧪✅
