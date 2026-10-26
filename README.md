@@ -443,3 +443,31 @@ Para dúvidas:
 **Última atualização**: 14 de novembro de 2025
 
 Happy Testing! 🧪✅
+
+---
+
+# English Version
+
+# Golden Movie Studio (GMS)
+
+EBAC QA training platform integrating the frontend and backend to practice software testing.
+
+## Goal
+
+Practice QA activities on an application with connected components, including web interface flows and API interactions.
+
+## Technologies
+
+This project uses the technologies and services configured in the repository, including frontend and backend components, with Docker-based environment support where configured.
+
+## Getting Started
+
+Clone the repository and follow the setup instructions and scripts available in the project. Review the configuration files before starting the services or running tests.
+
+## Testing
+
+Use the test files and instructions included in the repository to practice functional validation and investigate unexpected behavior.
+
+## Repository
+
+https://github.com/priottomarcos7-coder/Exercicios-EBAC-M20
